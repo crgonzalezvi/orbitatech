@@ -1,0 +1,318 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-obsidian: #030508;
+  --color-obsidian-deep: #060a11;
+  --color-orbital: #2563eb;
+  --color-orbital-light: #38bdf8;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-obsidian: #030508;
+  --bg-obsidian-deep: #060a11;
+  --orbital-blue: #2563eb;
+  --orbital-cyan: #38bdf8;
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-bg-hover: rgba(255, 255, 255, 0.07);
+  --glass-border-gradient: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.03) 45%,
+    rgba(56, 189, 248, 0.28) 100%
+  );
+}
+
+html {
+  background-color: var(--bg-obsidian);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Important: GSAP ScrollTrigger pinning requires no transform/overflow-hidden ancestors */
+#root {
+  position: relative;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+/* Sleek Obsidian Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #030508;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}
+
+/* =========================================================
+   LIQUID GLASS DESIGN SYSTEM (@layer components so Tailwind
+   utilities like fixed/absolute/z-index always win)
+   ========================================================= */
+
+@layer components {
+  .liquid-glass {
+    position: relative;
+    background: var(--glass-bg);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.2),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+      0 24px 48px -12px rgba(0, 0, 0, 0.65);
+    transition:
+      background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .liquid-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-border-gradient);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .liquid-glass-interactive:hover {
+    background: var(--glass-bg-hover);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.3),
+      inset 0 -1px 1px rgba(56, 189, 248, 0.14),
+      0 28px 58px -14px rgba(0, 0, 0, 0.8),
+      0 0 38px -14px rgba(56, 189, 248, 0.22);
+  }
+
+  .liquid-glass-nav {
+    position: relative;
+    background: rgba(6, 10, 17, 0.72);
+    backdrop-filter: blur(28px) saturate(195%);
+    -webkit-backdrop-filter: blur(28px) saturate(195%);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+      0 20px 50px -12px rgba(0, 0, 0, 0.72);
+  }
+
+  .liquid-glass-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.05) 48%,
+      rgba(56, 189, 248, 0.32) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Ink Fill Button System */
+  .ink-btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s ease,
+      color 0.35s ease;
+  }
+
+  .ink-btn-glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(22px) saturate(185%);
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.24),
+      0 14px 32px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  .ink-btn-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.36),
+      rgba(255, 255, 255, 0.06),
+      rgba(56, 189, 248, 0.34)
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .ink-btn-orbital {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.92) 0%, rgba(14, 165, 233, 0.92) 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.45),
+      0 16px 38px -10px rgba(37, 99, 235, 0.6);
+  }
+
+  .ink-btn-orbital::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(56, 189, 248, 0.25));
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Scroll-Driven Ink Fill Word Styling */
+  .ink-word {
+    --ink: 0%;
+    display: inline-block;
+    background-image: linear-gradient(
+      90deg,
+      var(--ink-color-start, #ffffff) 0%,
+      var(--ink-color-end, #ffffff) var(--ink),
+      rgba(255, 255, 255, 0.14) var(--ink),
+      rgba(255, 255, 255, 0.14) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    will-change: background-image;
+  }
+
+  .ink-word-accent {
+    --ink-color-start: #ffffff;
+    --ink-color-end: #38bdf8;
+  }
+}
+
+/* Subtle architectural grid overlay */
+.bg-orbital-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Subtle luxury film grain */
+.bg-noise-subtle {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pulse-halo {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 34s linear infinite;
+}
+
+.animate-orbit-medium {
+  animation: orbit-spin-reverse 22s linear infinite;
+}
+
+.animate-pulse-halo {
+  animation: pulse-halo 6.5s ease-in-out infinite;
+}
+
+/* Mobile GPU optimization for backdrop-filter */
+@media (max-width: 767px) {
+  .liquid-glass,
+  .liquid-glass-nav,
+  .ink-btn-glass {
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+  }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .ink-word {
+    --ink: 100% !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
