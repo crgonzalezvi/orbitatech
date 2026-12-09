@@ -33,9 +33,10 @@ interface FormErrors {
   message?: string;
 }
 
-const FORMSUBMIT_ENDPOINT =
-  import.meta.env.VITE_FORMSUBMIT_ENDPOINT ||
-  `https://formsubmit.co/ajax/${OFFICIAL_EMAIL}`;
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY =
+  import.meta.env.VITE_WEB3FORMS_KEY ||
+  'dec5dfb6-42ef-4c76-ad3f-f8ee018200c4';
 
 export const Contact: React.FC<ContactProps> = ({ preselectedService }) => {
   const [form, setForm] = useState<FormState>({
@@ -100,48 +101,53 @@ export const Contact: React.FC<ContactProps> = ({ preselectedService }) => {
     setSubmitError(null);
     setIsSubmitting(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
     try {
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+      const formData = new FormData();
+      formData.append('access_key', WEB3FORMS_ACCESS_KEY);
+      formData.append(
+        'subject',
+        `Nueva cotización ÓRBITA — ${form.service} (${form.name.trim()})`
+      );
+      formData.append('from_name', `ÓRBITA Web · ${form.name.trim()}`);
+      formData.append('name', form.name.trim());
+      formData.append('email', form.email.trim());
+      formData.append('Servicio de interés', form.service);
+      formData.append('message', form.message.trim());
+      formData.append('botcheck', form.honey);
+
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
+        body: formData,
         headers: {
-          'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          Nombre: form.name.trim(),
-          Correo: form.email.trim(),
-          email: form.email.trim(),
-          'Servicio de interés': form.service,
-          Mensaje: form.message.trim(),
-          _subject: `Nueva cotización ÓRBITA — ${form.service} (${form.name.trim()})`,
-          _template: 'table',
-          _captcha: 'false',
-          _honey: form.honey,
-        }),
+        signal: controller.signal,
       });
 
       const data = await response.json().catch(() => null);
-      const isSuccess =
-        response.ok &&
-        (data === null ||
-          data.success === true ||
-          data.success === 'true');
+      const isSuccess = response.ok && data?.success === true;
 
       if (!isSuccess) {
         throw new Error(
           data?.message ||
-            'No fue posible entregar el mensaje en este momento.'
+            'No fue posible enviar el mensaje en este momento.'
         );
       }
 
       setSubmitted(true);
     } catch (err) {
-      const message =
-        err instanceof Error && err.message
-          ? err.message
-          : 'No pudimos conectar con el servicio de correo. Intenta de nuevo o escríbenos directamente.';
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+      const message = isTimeout
+        ? 'La conexión tardó demasiado. Intenta nuevamente o envíalo desde tu correo.'
+        : err instanceof Error && err.message
+        ? err.message
+        : 'No pudimos conectar con el servicio de correo. Intenta de nuevo o escríbenos directamente.';
       setSubmitError(message);
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   };
@@ -304,10 +310,10 @@ export const Contact: React.FC<ContactProps> = ({ preselectedService }) => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                  {/* Hidden anti-spam honeypot field */}
+                  {/* Hidden anti-spam honeypot field (Web3Forms botcheck) */}
                   <input
                     type="text"
-                    name="_honey"
+                    name="botcheck"
                     tabIndex={-1}
                     autoComplete="off"
                     value={form.honey}
